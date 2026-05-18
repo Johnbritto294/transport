@@ -1,0 +1,3307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stackly - Smart Logistics</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --navy-900: #0B1F3A;
+            --navy-800: #11294A;
+            --electric: #1E90FF;
+            --neon: #00FFA3;
+            --white: #ffffff
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--navy-900);
+            color: var(--white);
+            overflow-x: hidden;
+            line-height: 1.6
+        }
+
+        .font-display {
+            font-family: 'Poppins', sans-serif
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1)
+        }
+
+        .glass-strong {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.2)
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, var(--electric), var(--neon));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .btn-primary {
+            padding: 16px 32px;
+            background: var(--electric);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px
+        }
+
+        .btn-primary:hover {
+            background: #1565C0;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(30, 144, 255, 0.3)
+        }
+
+        .btn-glass {
+            padding: 16px 32px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.1)
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6
+        }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--navy-900);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 24px
+        }
+
+        .loading-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--electric), var(--neon));
+            transition: width 0.3s
+        }
+
+        .nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 50;
+            transition: all 0.3s;
+            padding: 24px 0
+        }
+
+        .nav.scrolled {
+            padding: 16px 0;
+            background: rgba(11, 31, 58, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05)
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 24px;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            text-decoration: none;
+            color: white
+        }
+
+        .logo-icon {
+            color: var(--neon)
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s
+        }
+
+        .nav-links a:hover {
+            color: var(--neon)
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 100px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .hero-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            pointer-events: none
+        }
+
+        .blob-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--electric);
+            top: -10%;
+            left: -10%;
+            animation: blob 7s infinite
+        }
+
+        .blob-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--neon);
+            bottom: -10%;
+            right: -10%;
+            animation: blob 7s infinite 2s
+        }
+
+        @keyframes blob {
+            0% {
+                transform: translate(0, 0) scale(1)
+            }
+
+            33% {
+                transform: translate(30px, -50px) scale(1.1)
+            }
+
+            66% {
+                transform: translate(-20px, 20px) scale(0.9)
+            }
+
+            100% {
+                transform: translate(0, 0) scale(1)
+            }
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--neon);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 24px
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--neon);
+            border-radius: 50%;
+            position: relative
+        }
+
+        .pulse-dot::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: var(--neon);
+            animation: pulse 2s infinite;
+            opacity: 0.5
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.5
+            }
+
+            100% {
+                transform: scale(2);
+                opacity: 0
+            }
+        }
+
+        .hero h1 {
+            font-size: 64px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            font-family: 'Poppins', sans-serif
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 40px;
+            max-width: 500px;
+            line-height: 1.7
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 60px
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .stat-icon {
+            color: var(--neon);
+            margin-bottom: 4px
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5)
+        }
+
+        .hero-visual {
+            position: relative
+        }
+
+        .hero-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 16px;
+            animation: float 6s ease-in-out infinite
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-20px)
+            }
+        }
+
+        .hero-card img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 16px
+        }
+
+        .hero-card-overlay {
+            position: absolute;
+            bottom: 32px;
+            left: 32px;
+            right: 32px;
+            background: rgba(11, 31, 58, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 16px 24px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1)
+        }
+
+        .section {
+            padding: 120px 0
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px
+        }
+
+        .section-header h2 {
+            font-size: 48px;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 16px
+        }
+
+        .section-header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px
+        }
+
+        .service-card {
+            padding: 40px 32px;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s;
+            cursor: pointer
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15)
+        }
+
+        .service-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(30, 144, 255, 0.2), rgba(0, 255, 163, 0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            transition: transform 0.3s
+        }
+
+        .service-card:hover .service-icon {
+            transform: scale(1.1)
+        }
+
+        .service-icon svg {
+            color: var(--neon);
+            width: 28px;
+            height: 28px
+        }
+
+        .service-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px
+        }
+
+        .service-card p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 15px;
+            line-height: 1.6
+        }
+
+        .tracking-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            padding: 64px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .tracking-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: var(--electric);
+            opacity: 0.1;
+            filter: blur(100px);
+            border-radius: 50%
+        }
+
+        .tracking-input-group {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 48px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto
+        }
+
+        .tracking-input {
+            flex: 1;
+            padding: 20px 24px;
+            background: var(--navy-800);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s
+        }
+
+        .tracking-input:focus {
+            border-color: var(--electric)
+        }
+
+        .tracking-input::placeholder {
+            color: rgba(255, 255, 255, 0.3)
+        }
+
+        .tracking-result {
+            background: rgba(11, 31, 58, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 32px;
+            display: none
+        }
+
+        .tracking-result.active {
+            display: block
+        }
+
+        .tracking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px
+        }
+
+        .tracking-id {
+            display: flex;
+            align-items: center;
+            gap: 16px
+        }
+
+        .tracking-id-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(0, 255, 163, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .tracking-id-icon svg {
+            color: var(--neon);
+            width: 24px;
+            height: 24px
+        }
+
+        .tracking-meta p:first-child {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5)
+        }
+
+        .tracking-meta p:last-child {
+            font-size: 18px;
+            font-weight: 700
+        }
+
+        .tracking-eta {
+            text-align: right
+        }
+
+        .tracking-eta p:first-child {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5)
+        }
+
+        .tracking-eta p:last-child {
+            color: var(--neon);
+            font-weight: 700
+        }
+
+        .progress-track {
+            position: relative;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-bottom: 48px
+        }
+
+        .progress-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--electric), var(--neon));
+            border-radius: 2px;
+            transition: width 1s ease;
+            width: 0%
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px
+        }
+
+        .step-dot {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s;
+            z-index: 2
+        }
+
+        .step-dot.active {
+            background: var(--neon);
+            border-color: var(--neon);
+            color: var(--navy-900)
+        }
+
+        .step-dot svg {
+            width: 20px;
+            height: 20px
+        }
+
+        .step-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.4);
+            transition: color 0.4s
+        }
+
+        .step-label.active {
+            color: white
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            max-width: 1100px;
+            margin: 0 auto
+        }
+
+        .pricing-card {
+            padding: 48px 32px;
+            border-radius: 32px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            transition: transform 0.3s
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-8px)
+        }
+
+        .pricing-card.featured {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 255, 163, 0.3);
+            transform: scale(1.05)
+        }
+
+        .pricing-card.featured:hover {
+            transform: scale(1.05) translateY(-8px)
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 20px;
+            background: var(--neon);
+            color: var(--navy-900);
+            font-size: 12px;
+            font-weight: 800;
+            border-radius: 9999px
+        }
+
+        .pricing-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px
+        }
+
+        .pricing-price {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 8px
+        }
+
+        .pricing-price span {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 400
+        }
+
+        .pricing-desc {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            margin-bottom: 32px
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin-bottom: 40px
+        }
+
+        .pricing-features li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.7)
+        }
+
+        .pricing-features li svg {
+            color: var(--neon);
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0
+        }
+
+        .btn-pricing {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 16px
+        }
+
+        .btn-pricing.featured {
+            background: var(--neon);
+            color: var(--navy-900)
+        }
+
+        .btn-pricing.featured:hover {
+            background: #00e694
+        }
+
+        .btn-pricing:not(.featured) {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1)
+        }
+
+        .btn-pricing:not(.featured):hover {
+            background: rgba(255, 255, 255, 0.1)
+        }
+
+        .testimonial-container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative
+        }
+
+        .testimonial-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            padding: 64px;
+            text-align: center;
+            display: none
+        }
+
+        .testimonial-card.active {
+            display: block
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 32px
+        }
+
+        .stars svg {
+            color: #FBBF24;
+            width: 28px;
+            height: 28px;
+            fill: #FBBF24
+        }
+
+        .testimonial-text {
+            font-size: 24px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 40px;
+            font-style: italic
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px
+        }
+
+        .testimonial-author img {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid var(--neon)
+        }
+
+        .testimonial-author-info {
+            text-align: left
+        }
+
+        .testimonial-author-info h4 {
+            font-size: 16px;
+            font-weight: 700
+        }
+
+        .testimonial-author-info p {
+            font-size: 14px;
+            color: var(--neon)
+        }
+
+        .testimonial-nav {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 40px
+        }
+
+        .testimonial-nav button {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s
+        }
+
+        .testimonial-nav button:hover {
+            background: rgba(255, 255, 255, 0.1)
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px
+        }
+
+        .contact-info h2 {
+            font-size: 48px;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 24px
+        }
+
+        .contact-info>p {
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 48px;
+            line-height: 1.7
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            margin-bottom: 16px
+        }
+
+        .contact-item-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(0, 255, 163, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .contact-item-icon svg {
+            color: var(--neon);
+            width: 24px;
+            height: 24px
+        }
+
+        .contact-item-info p:first-child {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 4px
+        }
+
+        .contact-item-info p:last-child {
+            font-weight: 600
+        }
+
+        .contact-form {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 32px;
+            padding: 48px
+        }
+
+        .form-group {
+            margin-bottom: 24px
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+            font-weight: 500
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 16px;
+            background: var(--navy-800);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: inherit
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--electric)
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--electric), var(--neon));
+            color: var(--navy-900);
+            border: none;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px
+        }
+
+        .btn-submit:hover {
+            opacity: 0.9
+        }
+
+        .footer {
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 80px 0 40px
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 64px;
+            margin-bottom: 64px
+        }
+
+        .footer-brand p {
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 16px;
+            line-height: 1.7;
+            font-size: 15px
+        }
+
+        .footer-col h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 24px
+        }
+
+        .footer-col ul {
+            list-style: none
+        }
+
+        .footer-col li {
+            margin-bottom: 12px
+        }
+
+        .footer-col a {
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            font-size: 15px;
+            transition: color 0.3s
+        }
+
+        .footer-col a:hover {
+            color: var(--neon)
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px
+        }
+
+        .footer-social a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.6);
+            transition: all 0.3s
+        }
+
+        .footer-social a:hover {
+            background: var(--electric);
+            color: white;
+            border-color: var(--electric)
+        }
+
+        .footer-social svg {
+            width: 18px;
+            height: 18px
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 14px
+        }
+
+        .footer-bottom-links {
+            display: flex;
+            gap: 24px
+        }
+
+        .footer-bottom-links a {
+            color: rgba(255, 255, 255, 0.4);
+            text-decoration: none;
+            transition: color 0.3s
+        }
+
+        .footer-bottom-links a:hover {
+            color: white
+        }
+
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative
+        }
+
+        .login-bg {
+            position: absolute;
+            inset: 0;
+            background: url('https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?w=2000') center/cover;
+            opacity: 0.15
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            padding: 48px;
+            position: relative;
+            z-index: 1
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px
+        }
+
+        .login-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--electric), var(--neon));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px
+        }
+
+        .login-logo svg {
+            color: var(--navy-900);
+            width: 32px;
+            height: 32px
+        }
+
+        .login-header h2 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            font-family: 'Poppins', sans-serif
+        }
+
+        .login-header p {
+            color: rgba(255, 255, 255, 0.5)
+        }
+
+        .login-error {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 12px;
+            color: #EF4444;
+            font-size: 14px;
+            margin-bottom: 24px;
+            display: none
+        }
+
+        .login-error.show {
+            display: flex
+        }
+
+        .login-error svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0
+        }
+
+        .login-form .form-group {
+            margin-bottom: 20px
+        }
+
+        .login-form .form-group label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+            display: block;
+            font-weight: 500
+        }
+
+        .login-input-wrap {
+            position: relative
+        }
+
+        .login-input-wrap input {
+            width: 100%;
+            padding: 16px 48px 16px 16px;
+            background: rgba(17, 41, 74, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s
+        }
+
+        .login-input-wrap input:focus {
+            border-color: var(--electric)
+        }
+
+        .login-input-wrap button {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            padding: 4px
+        }
+
+        .login-input-wrap button:hover {
+            color: white
+        }
+
+        .login-submit {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--electric), var(--neon));
+            color: var(--navy-900);
+            border: none;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            margin-top: 8px
+        }
+
+        .login-submit:hover {
+            opacity: 0.9
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 32px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px
+        }
+
+        .login-footer a {
+            color: var(--neon);
+            text-decoration: none;
+            font-weight: 600
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline
+        }
+
+        .dashboard-page {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 80px
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.02);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 32px 24px;
+            position: fixed;
+            left: 0;
+            top: 80px;
+            bottom: 0;
+            overflow-y: auto;
+            transition: transform 0.3s;
+            z-index: 40
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 16px;
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 4px;
+            font-weight: 500
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white
+        }
+
+        .sidebar-item.active {
+            background: rgba(30, 144, 255, 0.15);
+            color: var(--electric)
+        }
+
+        .sidebar-item svg {
+            width: 24px;
+            height: 24px
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 32px;
+            left: 24px;
+            right: 24px
+        }
+
+        .sidebar-footer a {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 16px;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500
+        }
+
+        .sidebar-footer a:hover {
+            color: #EF4444;
+            background: rgba(239, 68, 68, 0.05)
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 40px
+        }
+
+        .dashboard-header {
+            margin-bottom: 40px
+        }
+
+        .dashboard-header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 8px
+        }
+
+        .dashboard-header p {
+            color: rgba(255, 255, 255, 0.5)
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 40px
+        }
+
+        .stat-card {
+            padding: 32px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px
+        }
+
+        .stat-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .stat-icon-wrap.blue {
+            background: rgba(30, 144, 255, 0.1);
+            color: var(--electric)
+        }
+
+        .stat-icon-wrap.green {
+            background: rgba(0, 255, 163, 0.1);
+            color: var(--neon)
+        }
+
+        .stat-icon-wrap.yellow {
+            background: rgba(251, 191, 36, 0.1);
+            color: #FBBF24
+        }
+
+        .stat-icon-wrap.red {
+            background: rgba(239, 68, 68, 0.1);
+            color: #EF4444
+        }
+
+        .stat-card h3 {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 4px
+        }
+
+        .stat-card p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px
+        }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            overflow: hidden
+        }
+
+        .table-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .table-header h3 {
+            font-size: 20px;
+            font-weight: 700
+        }
+
+        .table-search {
+            position: relative;
+            width: 300px
+        }
+
+        .table-search input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            background: var(--navy-800);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            outline: none
+        }
+
+        .table-search svg {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.3);
+            width: 18px;
+            height: 18px
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        thead {
+            background: rgba(255, 255, 255, 0.03)
+        }
+
+        th {
+            padding: 16px 32px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px
+        }
+
+        td {
+            padding: 20px 32px;
+            font-size: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.03)
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02)
+        }
+
+        .status-badge {
+            display: inline-flex;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .status-badge.transit {
+            background: rgba(30, 144, 255, 0.15);
+            color: var(--electric)
+        }
+
+        .status-badge.delivered {
+            background: rgba(0, 255, 163, 0.15);
+            color: var(--neon)
+        }
+
+        .status-badge.pending {
+            background: rgba(251, 191, 36, 0.15);
+            color: #FBBF24
+        }
+
+        .notfound-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden
+        }
+
+        .notfound-bg {
+            position: absolute;
+            inset: 0;
+            background: url('https://images.unsplash.com/photo-1524661135-423995f22d0b?w=2000') center/cover;
+            opacity: 0.1
+        }
+
+        .notfound-content {
+            text-align: center;
+            position: relative;
+            z-index: 1
+        }
+
+        .notfound-icon {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 40px;
+            animation: float 6s ease-in-out infinite
+        }
+
+        .notfound-icon svg {
+            color: #EF4444;
+            width: 64px;
+            height: 64px
+        }
+
+        .notfound-content h1 {
+            font-size: 160px;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            line-height: 1;
+            margin-bottom: 16px
+        }
+
+        .notfound-content h2 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 16px
+        }
+
+        .notfound-content p {
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 40px;
+            font-size: 18px
+        }
+
+        .mobile-sidebar-toggle {
+            display: none;
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--electric);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(30, 144, 255, 0.3)
+        }
+
+        @media(max-width:1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr
+            }
+
+            .hero-visual {
+                display: none
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                max-width: 500px
+            }
+
+            .pricing-card.featured {
+                transform: none
+            }
+
+            .pricing-card.featured:hover {
+                transform: translateY(-8px)
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 40px
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .sidebar {
+                transform: translateX(-100%)
+            }
+
+            .sidebar.open {
+                transform: translateX(0)
+            }
+
+            .main-content {
+                margin-left: 0
+            }
+
+            .mobile-sidebar-toggle {
+                display: flex
+            }
+        }
+
+        @media(max-width:768px) {
+            .nav-links {
+                display: none
+            }
+
+            .mobile-menu-btn {
+                display: block
+            }
+
+            .hero h1 {
+                font-size: 40px
+            }
+
+            .hero-stats {
+                grid-template-columns: 1fr
+            }
+
+            .section-header h2 {
+                font-size: 32px
+            }
+
+            .tracking-box {
+                padding: 32px
+            }
+
+            .tracking-input-group {
+                flex-direction: column
+            }
+
+            .testimonial-card {
+                padding: 40px 24px
+            }
+
+            .testimonial-text {
+                font-size: 18px
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr
+            }
+
+            .login-card {
+                padding: 32px 24px
+            }
+
+            .dashboard-header h1 {
+                font-size: 28px
+            }
+        }
+
+        .page {
+            display: none
+        }
+
+        .page.active {
+            display: block
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loadingScreen" class="loading-screen">
+        <div style="display:flex;align-items:center;margin-bottom:24px"><img src="stacklylogo.webp" alt="Stackly Logo" style="height:160px;width:auto;object-fit:contain"></div>
+        <div class="loading-bar">
+            <div class="loading-progress" id="loadingProgress"></div>
+        </div>
+    </div>
+    <div id="canvas-container"></div>
+    <nav class="nav" id="navbar">
+        <div class="container nav-container"><a href="#" class="logo" onclick="showPage('home')"><img src="stacklylogo.webp" alt="Stackly Logo" style="height:88px;width:auto;object-fit:contain"></a>
+            <div class="nav-links"><a href="#hero" onclick="scrollToSection('hero')">Home</a><a
+                    href="#services" onclick="scrollToSection('services')">Services</a><a href="#advantages"
+                    onclick="scrollToSection('advantages')">Advantages</a><a
+                    href="#tracking" onclick="scrollToSection('tracking')">Tracking</a><a href="#pricing"
+                    onclick="scrollToSection('pricing')">Pricing</a><a href="#contact"
+                    onclick="scrollToSection('contact')">Contact</a><button class="btn-primary"
+                    style="padding:10px 24px;font-size:14px" onclick="showPage('login')">Login</button></div><button
+                class="mobile-menu-btn" onclick="toggleMobileMenu()"><svg width="24" height="24" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg></button>
+        </div>
+    </nav>
+    <div id="mobileMenu"
+        style="display:none;position:fixed;top:80px;left:0;right:0;background:rgba(11,31,58,0.95);backdrop-filter:blur(20px);z-index:49;padding:24px;border-bottom:1px solid rgba(255,255,255,0.1)">
+        <div style="display:flex;flex-direction:column;gap:16px"><a href="#hero"
+                onclick="scrollToSection('hero');toggleMobileMenu()"
+                style="color:white;text-decoration:none;padding:12px;font-size:18px">Home</a><a href="#services"
+                onclick="scrollToSection('services');toggleMobileMenu()"
+                style="color:white;text-decoration:none;padding:12px;font-size:18px">Services</a><a href="#advantages"
+                onclick="scrollToSection('advantages');toggleMobileMenu()"
+                style="color:white;text-decoration:none;padding:12px;font-size:18px">Advantages</a><a href="#tracking"
+                onclick="scrollToSection('tracking');toggleMobileMenu()"
+                style="color:white;text-decoration:none;padding:12px;font-size:18px">Tracking</a><a href="#pricing"
+                onclick="scrollToSection('pricing');toggleMobileMenu()"
+                style="color:white;text-decoration:none;padding:12px;font-size:18px">Pricing</a><a href="#contact"
+                onclick="scrollToSection('contact');toggleMobileMenu()"
+                style="color:white;text-decoration:none;padding:12px;font-size:18px">Contact</a><button
+                class="btn-primary" onclick="showPage('login');toggleMobileMenu()">Login</button></div>
+    </div>
+    <div id="page-home" class="page active">
+        <section id="hero" class="hero">
+            <div class="hero-blob blob-1"></div>
+            <div class="hero-blob blob-2"></div>
+            <div class="container">
+                <div class="hero-grid">
+                    <div>
+                        <div class="badge">
+                            <div class="pulse-dot"></div>Next-Gen Logistics Platform
+                        </div>
+                        <h1>Smart Logistics.<br><span class="text-gradient">Fast Delivery.</span></h1>
+                        <p>Experience the future of global shipping with real-time tracking, AI-powered routing, and
+                            premium fleet management.</p>
+                        <div class="hero-buttons"><button class="btn-primary"
+                                onclick="scrollToSection('tracking')">Track Shipment <svg width="20" height="20"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg></button><button class="btn-glass" onclick="scrollToSection('contact')">Get
+                                Quote</button></div>
+                        <div class="hero-stats">
+                            <div class="stat-item"><svg class="stat-icon" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path
+                                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                                    </path>
+                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                </svg>
+                                <div class="stat-value" data-count="2000000">0</div>
+                                <div class="stat-label">Deliveries</div>
+                            </div>
+                            <div class="stat-item"><svg class="stat-icon" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                                <div class="stat-value" data-count="15000">0</div>
+                                <div class="stat-label">Clients</div>
+                            </div>
+                            <div class="stat-item"><svg class="stat-icon" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                                    <path
+                                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                                    </path>
+                                </svg>
+                                <div class="stat-value" data-count="120">0</div>
+                                <div class="stat-label">Countries</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-visual">
+                        <div class="hero-card"><img
+                                src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1000&q=80"
+                                alt="Logistics">
+                            <div class="hero-card-overlay">
+                                <div>
+                                    <p style="font-size:12px;color:rgba(255,255,255,0.5)">Current Status</p>
+                                    <p style="color:var(--neon);font-weight:700">In Transit</p>
+                                </div>
+                                <div
+                                    style="width:40px;height:40px;border-radius:50%;background:rgba(0,255,163,0.2);display:flex;align-items:center;justify-content:center">
+                                    <div
+                                        style="width:12px;height:12px;background:var(--neon);border-radius:50%;animation:pulse 2s infinite">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="services" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Our <span class="text-gradient">Services</span></h2>
+                    <p>End-to-end logistics solutions tailored to scale your business globally.</p>
+                </div>
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="1" y="3" width="15" height="13"></rect>
+                                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                            </svg></div>
+                        <h3>Road Transport</h3>
+                        <p>Seamless ground logistics with real-time GPS tracking and optimized routing.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                                </path>
+                            </svg></div>
+                        <h3>Air Freight</h3>
+                        <p>Express global delivery via premium air carriers with guaranteed transit times.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                                </path>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                            </svg></div>
+                        <h3>Sea Shipping</h3>
+                        <p>Cost-effective ocean freight solutions for bulk and containerized cargo.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                            </svg></div>
+                        <h3>Warehousing</h3>
+                        <p>Smart storage solutions with climate control and inventory management.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                                <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                                <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path>
+                            </svg></div>
+                        <h3>Last Mile</h3>
+                        <p>Eco-friendly urban delivery with electric fleets and instant updates.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="advantages" class="section" style="background: rgba(255,255,255,0.01);">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Why Choose <span class="text-gradient">Stackly</span></h2>
+                    <p>Discover our competitive advantages in delivering high-efficiency logistics solutions globally.</p>
+                </div>
+                <div class="services-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))">
+                    <div class="service-card">
+                        <div class="service-icon" style="color:var(--neon)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </div>
+                        <h3>Real-time Telematics</h3>
+                        <p>Track temperature, speed, fuel usage, and exact spatial coordinates live from our advanced telemetry network.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon" style="color:var(--electric)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                        </div>
+                        <h3>AI Route Optimization</h3>
+                        <p>Our autonomous routing engine processes traffic, weather, and border states to select the absolute fastest passage.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon" style="color:var(--neon)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                            </svg>
+                        </div>
+                        <h3>Smart Warehousing</h3>
+                        <p>Fully climate-controlled storage hubs featuring visual inventory tracking and automated sorting conveyors.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon" style="color:var(--electric)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                        </div>
+                        <h3>Zero-Carbon Delivery</h3>
+                        <p>We deploy high-tech electric fleets, cargo drones, and eco-friendly vessels to minimize environmental impacts.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="tracking" class="section">
+            <div class="container">
+                <div class="tracking-box">
+                    <div class="section-header" style="margin-bottom:48px">
+                        <h2>Track Your <span class="text-gradient">Shipment</span></h2>
+                    </div>
+                    <div class="tracking-input-group"><input type="text" class="tracking-input" id="trackingInput"
+                            placeholder="Enter Tracking ID (e.g., LOG-8829)" value="LOG-8829"><button
+                            class="btn-primary" onclick="trackShipment()"><svg width="20" height="20"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg> Track</button></div>
+                    <div class="tracking-result" id="trackingResult">
+                        <div class="tracking-header">
+                            <div class="tracking-id">
+                                <div class="tracking-id-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path
+                                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                                        </path>
+                                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                    </svg></div>
+                                <div class="tracking-meta">
+                                    <p>Tracking ID</p>
+                                    <p>LOG-8829</p>
+                                </div>
+                            </div>
+                            <div class="tracking-eta">
+                                <p>Estimated Delivery</p>
+                                <p>May 20, 2026</p>
+                            </div>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-steps">
+                            <div class="step">
+                                <div class="step-dot active" id="step1"><svg viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg></div><span class="step-label active">Dispatched</span>
+                            </div>
+                            <div class="step">
+                                <div class="step-dot" id="step2"><svg viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <rect x="1" y="3" width="15" height="13"></rect>
+                                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                                    </svg></div><span class="step-label">In Transit</span>
+                            </div>
+                            <div class="step">
+                                <div class="step-dot" id="step3"><svg viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg></div><span class="step-label">Delivered</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="pricing" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Transparent <span class="text-gradient">Pricing</span></h2>
+                    <p>Choose the plan that fits your logistics needs.</p>
+                </div>
+                <div class="pricing-grid">
+                    <div class="pricing-card">
+                        <div class="pricing-name">Basic</div>
+                        <div class="pricing-price">$29<span>/mo</span></div>
+                        <div class="pricing-desc">For small businesses</div>
+                        <ul class="pricing-features">
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>5 Shipments/mo</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>Standard Tracking</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>Email Support</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>Basic Analytics</li>
+                        </ul><button class="btn-pricing">Get Started</button>
+                    </div>
+                    <div class="pricing-card featured">
+                        <div class="popular-badge">MOST POPULAR</div>
+                        <div class="pricing-name">Business</div>
+                        <div class="pricing-price">$99<span>/mo</span></div>
+                        <div class="pricing-desc">For growing teams</div>
+                        <ul class="pricing-features">
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>Unlimited Shipments</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>Real-time Tracking</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>Priority Support</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>Advanced Analytics</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>API Access</li>
+                        </ul><button class="btn-pricing featured">Get Started</button>
+                    </div>
+                    <div class="pricing-card">
+                        <div class="pricing-name">Enterprise</div>
+                        <div class="pricing-price">Custom</div>
+                        <div class="pricing-desc">For large corps</div>
+                        <ul class="pricing-features">
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>Dedicated Manager</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>Custom Integrations</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>SLA Guarantee</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>White-label Options</li>
+                        </ul><button class="btn-pricing">Contact Sales</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Trusted by <span class="text-gradient">Leaders</span></h2>
+                </div>
+                <div class="testimonial-container">
+                    <div class="testimonial-card active" data-index="0">
+                        <div class="stars"><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg></div>
+                        <p class="testimonial-text">"Stackly reduced our shipping costs by 40% while improving delivery
+                            times. Absolutely game-changing."</p>
+                        <div class="testimonial-author"><img src="https://i.pravatar.cc/150?img=1" alt="Sarah">
+                            <div class="testimonial-author-info">
+                                <h4>Sarah Jenkins</h4>
+                                <p>COO, TechFlow</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card" data-index="1">
+                        <div class="stars"><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg></div>
+                        <p class="testimonial-text">"The real-time tracking dashboard is the best in the industry. Our
+                            clients love the transparency."</p>
+                        <div class="testimonial-author"><img src="https://i.pravatar.cc/150?img=11" alt="Marcus">
+                            <div class="testimonial-author-info">
+                                <h4>Marcus Chen</h4>
+                                <p>Logistics Director, GlobalMart</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card" data-index="2">
+                        <div class="stars"><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg><svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg></div>
+                        <p class="testimonial-text">"Finally, a logistics partner that cares about sustainability as
+                            much as speed."</p>
+                        <div class="testimonial-author"><img src="https://i.pravatar.cc/150?img=5" alt="Elena">
+                            <div class="testimonial-author-info">
+                                <h4>Elena Rodriguez</h4>
+                                <p>Founder, EcoShip</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-nav"><button onclick="prevTestimonial()"><svg width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg></button><button onclick="nextTestimonial()"><svg width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg></button></div>
+                </div>
+            </div>
+        </section>
+        <section id="faq" class="section" style="background: rgba(255,255,255,0.02); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <div class="container" style="max-width: 800px;">
+                <div class="section-header">
+                    <h2>Frequently Asked <span class="text-gradient">Questions</span></h2>
+                    <p>Get instant answers to common questions about our smart shipping, rates, and route optimization.</p>
+                </div>
+                <div class="faq-accordion" style="display:flex; flex-direction:column; gap:16px; margin-top:40px;">
+                    <div class="faq-item" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 20px 24px; cursor: pointer; transition: all 0.3s; overflow:hidden;" onclick="toggleFaq(this)">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3 style="font-size:18px; font-weight:600; margin:0;">How does the real-time shipment tracking work?</h3>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s;" class="faq-arrow"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </div>
+                        <div class="faq-answer" style="max-height: 0; opacity: 0; transition: all 0.3s ease-in-out; margin-top: 0; color: rgba(255,255,255,0.6); font-size: 15px; line-height: 1.6;">
+                            Our tracking system leverages global satellite telematics. Every container, electric truck, or air drone broadcasts its GPS coordinates, temperature, and speed live. You can enter your tracking ID on our home page to see its exact status on the map.
+                        </div>
+                    </div>
+                    <div class="faq-item" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 20px 24px; cursor: pointer; transition: all 0.3s; overflow:hidden;" onclick="toggleFaq(this)">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3 style="font-size:18px; font-weight:600; margin:0;">What modes of transportation are supported by Stackly?</h3>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s;" class="faq-arrow"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </div>
+                        <div class="faq-answer" style="max-height: 0; opacity: 0; transition: all 0.3s ease-in-out; margin-top: 0; color: rgba(255,255,255,0.6); font-size: 15px; line-height: 1.6;">
+                            Stackly supports end-to-end multi-modal operations, including land road transport (via our Volvo electric smart fleet), priority air freight, cargo sea passage shipping, smart micro-warehousing, and zero-emission autonomous last-mile drone delivery.
+                        </div>
+                    </div>
+                    <div class="faq-item" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 20px 24px; cursor: pointer; transition: all 0.3s; overflow:hidden;" onclick="toggleFaq(this)">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3 style="font-size:18px; font-weight:600; margin:0;">Can I cycle a shipment status in the Administrator Dashboard?</h3>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s;" class="faq-arrow"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </div>
+                        <div class="faq-answer" style="max-height: 0; opacity: 0; transition: all 0.3s ease-in-out; margin-top: 0; color: rgba(255,255,255,0.6); font-size: 15px; line-height: 1.6;">
+                            Yes! After signing in to the admin workspace with credentials (admin@stackly.com / admin123), you can view any shipment details and click "Update Status". This cycles the status (Pending -> In Transit -> Delivered) and automatically updates all overview count statistics.
+                        </div>
+                    </div>
+                    <div class="faq-item" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 20px 24px; cursor: pointer; transition: all 0.3s; overflow:hidden;" onclick="toggleFaq(this)">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3 style="font-size:18px; font-weight:600; margin:0;">How does the AI Route Optimization engine work?</h3>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s;" class="faq-arrow"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </div>
+                        <div class="faq-answer" style="max-height: 0; opacity: 0; transition: all 0.3s ease-in-out; margin-top: 0; color: rgba(255,255,255,0.6); font-size: 15px; line-height: 1.6;">
+                            Stackly AI analyzes live telemetry data feeds across ports, highways, global flight patterns, and border custom stations. It executes real-time graph algorithms to dynamically bypass disruptions and calculate the absolute fastest carbon-efficient route.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="contact" class="section">
+            <div class="container">
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h2>Get in <span class="text-gradient">Touch</span></h2>
+                        <p>Ready to optimize your supply chain? Our logistics experts are standing by.</p>
+                        <div class="contact-item">
+                            <div class="contact-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg></div>
+                            <div class="contact-item-info">
+                                <p>Headquarters</p>
+                                <p>100 Logistics Way, San Francisco, CA</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                                    </path>
+                                </svg></div>
+                            <div class="contact-item-info">
+                                <p>Phone</p>
+                                <p>+1 (800) 555-0199</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
+                                    </path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </svg></div>
+                            <div class="contact-item-info">
+                                <p>Email</p>
+                                <p>hello@stackly.com</p>
+                            </div>
+                        </div>
+                    </div>
+                    <form class="contact-form" onsubmit="event.preventDefault();alert('Message sent!');">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+                            <div class="form-group"><label>Name</label><input type="text" placeholder="John Doe"
+                                    required></div>
+                            <div class="form-group"><label>Email</label><input type="email"
+                                    placeholder="john@company.com" required></div>
+                        </div>
+                        <div class="form-group"><label>Phone</label><input type="tel" placeholder="+1 (555) 000-0000">
+                        </div>
+                        <div class="form-group"><label>Message</label><textarea
+                                placeholder="Tell us about your logistics needs..." required></textarea></div><button
+                            type="submit" class="btn-submit">Request a Quote <svg width="20" height="20"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg></button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div id="page-login" class="page">
+        <div class="login-page">
+            <div class="login-bg"></div>
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="login-logo" style="background:transparent;border:none;border-radius:0;width:auto;height:160px;display:flex;align-items:center;justify-content:center;margin-bottom:32px"><img src="stacklylogo.webp" alt="Stackly Logo" style="height:160px;width:auto;object-fit:contain"></div>
+                    <h2>Welcome Back</h2>
+                    <p>Sign in to access your dashboard</p>
+                </div>
+                <div class="login-error" id="loginError"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg><span id="errorText">Invalid credentials</span></div>
+                <form class="login-form" onsubmit="handleLogin(event)">
+                    <div class="form-group"><label>Email Address</label>
+                        <div class="login-input-wrap"><input type="email" id="loginEmail"
+                                placeholder="admin@stackly.com" required></div>
+                    </div>
+                    <div class="form-group"><label>Password</label>
+                        <div class="login-input-wrap"><input type="password" id="loginPassword" placeholder="••••••••"
+                                required><button type="button" onclick="togglePassword()"><svg id="eyeIcon" width="20"
+                                    height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg></button></div>
+                    </div><button type="submit" class="login-submit">Sign In</button>
+                </form>
+                <div class="login-footer">Don't have an account? <a href="#" onclick="alert('Coming soon!')">Sign up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="page-dashboard" class="page">
+        <div class="dashboard-page">
+            <aside class="sidebar" id="sidebar">
+                <div>
+                    <div class="sidebar-brand" style="display:flex;align-items:center;justify-content:center;padding:8px 16px 24px;border-bottom:1px solid rgba(255,255,255,0.05);margin-bottom:16px"><img src="stacklylogo.webp" alt="Stackly Logo" style="height:96px;width:auto;object-fit:contain"></div>
+                    <div class="sidebar-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>Overview</div>
+                    <div class="sidebar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                            </path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>Shipments</div>
+                    <div class="sidebar-item" onclick="showDashboardSection('fleet')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="1" y="3" width="15" height="13"></rect>
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                        </svg>Fleet</div>
+                    <div class="sidebar-item" onclick="showPage('notfound')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>Analytics</div>
+                    <div class="sidebar-item" onclick="showPage('notfound')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>Settings</div>
+                </div>
+                <div class="sidebar-footer">
+                    <a href="#" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>Logout</a>
+                </div>
+            </aside>
+            <main class="main-content">
+                <div id="dashboard-section-overview">
+                    <div class="dashboard-header">
+                        <h1>Overview Dashboard</h1>
+                        <p>Welcome back, Admin! Here's the performance of your smart logistics network today.</p>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-icon-wrap blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="1" y="3" width="15" height="13"></rect>
+                                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                                    </svg></div>
+                            </div>
+                            <h3 id="stat-total">0</h3>
+                            <p>Total Shipments</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-icon-wrap green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                                    </svg></div>
+                            </div>
+                            <h3 id="stat-transit">0</h3>
+                            <p>Active In Transit</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-icon-wrap yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg></div>
+                            </div>
+                            <h3 id="stat-delivered">0</h3>
+                            <p>Delivered Shipments</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-icon-wrap red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                    </svg></div>
+                            </div>
+                            <h3 id="stat-pending">0</h3>
+                            <p>Pending Dispatch</p>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Active Delivery Fleet</h3>
+                            <div style="display:flex;gap:16px;align-items:center">
+                                <div class="table-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    </svg><input type="text" id="shipmentSearch" placeholder="Search shipments..."
+                                        onkeyup="filterShipments()"></div><button class="btn-primary"
+                                    style="padding:10px 24px;font-size:14px;border-radius:12px"
+                                    onclick="openAddShipmentModal()">+ New Shipment</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tracking ID</th>
+                                        <th>Recipient</th>
+                                        <th>Destination</th>
+                                        <th>Status</th>
+                                        <th>ETA Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="shipmentsTableBody">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div id="dashboard-section-fleet" style="display:none">
+                    <div class="dashboard-header">
+                        <h1>Fleet Management</h1>
+                        <p>Track the real-time operational status of the Stackly autonomous and manned fleet vehicles.</p>
+                    </div>
+                    <div class="services-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr))">
+                        <div class="service-card" style="cursor:default">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                                <span style="font-weight:700;color:var(--neon)">TRUCK-889A</span>
+                                <span class="status-badge transit">In Service</span>
+                            </div>
+                            <h3 style="margin-bottom:8px">Volvo VNL 860</h3>
+                            <p style="font-size:13px;margin-bottom:16px;color:rgba(255,255,255,0.4)">Route: SF to Seattle<br>Driver: Alice Miller</p>
+                            <div style="height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden">
+                                <div style="height:100%;width:75%;background:var(--neon)"></div>
+                            </div>
+                        </div>
+                        <div class="service-card" style="cursor:default">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                                <span style="font-weight:700;color:var(--neon)">DRONE-10A</span>
+                                <span class="status-badge delivered">Idle / Ready</span>
+                            </div>
+                            <h3 style="margin-bottom:8px">AeroLogix Cargo Drone</h3>
+                            <p style="font-size:13px;margin-bottom:16px;color:rgba(255,255,255,0.4)">Route: Local Delivery Hub 4<br>Operator: Autonomous AI</p>
+                            <div style="height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden">
+                                <div style="height:100%;width:100%;background:var(--neon)"></div>
+                            </div>
+                        </div>
+                        <div class="service-card" style="cursor:default">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                                <span style="font-weight:700;color:var(--neon)">VESSEL-302</span>
+                                <span class="status-badge transit">Sea Passage</span>
+                            </div>
+                            <h3 style="margin-bottom:8px">Pacific Atlas Container</h3>
+                            <p style="font-size:13px;margin-bottom:16px;color:rgba(255,255,255,0.4)">Route: Tokyo to LA Port<br>Captain: Ken Tanaka</p>
+                            <div style="height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden">
+                                <div style="height:100%;width:42%;background:var(--electric)"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <div id="page-notfound" class="page">
+        <div class="notfound-page">
+            <div class="notfound-bg"></div>
+            <div class="notfound-content">
+                <div class="notfound-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></svg></div>
+                <h1 style="font-family:'Poppins',sans-serif;font-size:120px;font-weight:800;background:linear-gradient(135deg,#EF4444,var(--electric));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">404</h1>
+                <h2>Module Under Construction</h2>
+                <p>The Analytics and Settings modules are currently being integrated into Stackly Core v2.</p><button
+                    class="btn-primary" onclick="showPage('home')">Return to Home</button>
+            </div>
+        </div>
+    </div>
+    <div id="addShipmentModal"
+        style="display:none;position:fixed;inset:0;background:rgba(11,31,58,0.85);backdrop-filter:blur(15px);z-index:999;align-items:center;justify-content:center">
+        <div class="login-card" style="max-width:550px;background:rgba(17,41,74,0.9);border:1px solid rgba(255,255,255,0.15)">
+            <div class="login-header" style="margin-bottom:24px">
+                <h2>Add Shipment</h2>
+                <p>Register a new delivery in the global system</p>
+            </div>
+            <form onsubmit="handleAddShipment(event)">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                    <div class="form-group"><label>Tracking ID</label><input type="text" id="newTrackId"
+                            style="width:100%;padding:12px;background:var(--navy-800);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white"
+                            required readonly></div>
+                    <div class="form-group"><label>Recipient Name</label><input type="text" id="newRecipient"
+                            style="width:100%;padding:12px;background:var(--navy-800);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white"
+                            placeholder="Sarah Connor" required></div>
+                </div>
+                <div class="form-group"><label>Destination Address</label><input type="text" id="newDestination"
+                        style="width:100%;padding:12px;background:var(--navy-800);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white"
+                        placeholder="742 Evergreen Terrace, Springfield" required></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                    <div class="form-group"><label>Initial Status</label><select id="newStatus"
+                            style="width:100%;padding:12px;background:var(--navy-800);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;outline:none">
+                            <option value="Pending">Pending</option>
+                            <option value="In Transit">In Transit</option>
+                            <option value="Delivered">Delivered</option>
+                        </select></div>
+                    <div class="form-group"><label>ETA Date</label><input type="date" id="newEta"
+                            style="width:100%;padding:12px;background:var(--navy-800);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white"
+                            required></div>
+                </div>
+                <div style="display:flex;gap:16px;margin-top:24px"><button type="button" class="btn-glass"
+                        style="flex:1;padding:12px;border-radius:12px" onclick="closeAddShipmentModal()">Cancel</button><button
+                        type="submit" class="btn-submit"
+                        style="flex:1;padding:12px;border-radius:12px;margin-top:0">Create Shipment</button></div>
+            </form>
+        </div>
+    </div>
+    <div id="shipmentDetailsModal"
+        style="display:none;position:fixed;inset:0;background:rgba(11,31,58,0.85);backdrop-filter:blur(15px);z-index:999;align-items:center;justify-content:center">
+        <div class="login-card" style="max-width:600px;background:rgba(17,41,74,0.9);border:1px solid rgba(255,255,255,0.15)">
+            <div class="login-header" style="margin-bottom:24px">
+                <h2 id="modalShipmentId">Shipment Details</h2>
+                <p>Tracking and status breakdown</p>
+            </div>
+            <div style="margin-bottom:24px">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                    <div>
+                        <p style="font-size:12px;color:rgba(255,255,255,0.5)">Recipient</p>
+                        <p id="modalRecipient" style="font-weight:600;font-size:16px;color:white"></p>
+                    </div>
+                    <div>
+                        <p style="font-size:12px;color:rgba(255,255,255,0.5)">Destination</p>
+                        <p id="modalDestination" style="font-weight:600;font-size:16px;color:white"></p>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+                    <div>
+                        <p style="font-size:12px;color:rgba(255,255,255,0.5)">Current Status</p>
+                        <p id="modalStatus" style="font-weight:700;font-size:16px"></p>
+                    </div>
+                    <div>
+                        <p style="font-size:12px;color:rgba(255,255,255,0.5)">Estimated Delivery (ETA)</p>
+                        <p id="modalEta" style="font-weight:600;font-size:16px;color:white"></p>
+                    </div>
+                </div>
+                <div class="progress-track" style="margin-bottom:24px">
+                    <div class="progress-fill" id="modalProgressFill" style="width:0%"></div>
+                </div>
+                <div class="progress-steps" style="margin-bottom:24px">
+                    <div class="step">
+                        <div class="step-dot" id="modalStep1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg></div><span class="step-label" id="modalStepLabel1">Dispatched</span>
+                    </div>
+                    <div class="step">
+                        <div class="step-dot" id="modalStep2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="1" y="3" width="15" height="13"></rect>
+                                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                            </svg></div><span class="step-label" id="modalStepLabel2">In Transit</span>
+                    </div>
+                    <div class="step">
+                        <div class="step-dot" id="modalStep3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg></div><span class="step-label" id="modalStepLabel3">Delivered</span>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;gap:16px"><button type="button" class="btn-primary"
+                    style="flex:1;padding:12px;border-radius:12px;justify-content:center"
+                    onclick="advanceShipmentStatus()">Update Status</button><button type="button" class="btn-glass"
+                    style="flex:1;padding:12px;border-radius:12px" onclick="closeShipmentDetailsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+    <div id="toastNotification" style="display:none;position:fixed;bottom:24px;left:24px;background:rgba(0,255,163,0.15);border:1px solid var(--neon);color:white;padding:16px 24px;border-radius:12px;z-index:9999;backdrop-filter:blur(10px);align-items:center;gap:12px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,255,163,0.2);animation:slideIn 0.3s ease forwards">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--neon)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span id="toastText">Action successful!</span>
+    </div>
+    <style>
+        @keyframes slideIn {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+    <script>
+        // Default Shipments Data
+        let defaultShipments = [
+            { id: "LOG-8829", recipient: "Sarah Jenkins", destination: "100 Logistics Way, San Francisco, CA", status: "In Transit", eta: "2026-05-20" },
+            { id: "LOG-1024", recipient: "Marcus Chen", destination: "74-A Times Square, New York, NY", status: "Delivered", eta: "2026-05-18" },
+            { id: "LOG-4589", recipient: "Elena Rodriguez", destination: "32 Ocean Drive, Miami, FL", status: "Pending", eta: "2026-05-24" },
+            { id: "LOG-9922", recipient: "John Doe", destination: "512 Congress Ave, Austin, TX", status: "In Transit", eta: "2026-05-22" },
+            { id: "LOG-3150", recipient: "Jane Smith", destination: "1200 Westlake Ave, Seattle, WA", status: "Pending", eta: "2026-05-25" }
+        ];
+
+        let shipments = JSON.parse(localStorage.getItem('stackly_shipments')) || defaultShipments;
+        if (!localStorage.getItem('stackly_shipments')) {
+            localStorage.setItem('stackly_shipments', JSON.stringify(shipments));
+        }
+
+        let selectedShipmentId = null;
+
+        // Loader Progress
+        function initLoader() {
+            const loader = document.getElementById('loadingScreen');
+            const progress = document.getElementById('loadingProgress');
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    loader.style.opacity = '0';
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        animateHeroStats();
+                    }, 800);
+                } else {
+                    width += Math.floor(Math.random() * 15) + 5;
+                    if (width > 100) width = 100;
+                    progress.style.width = width + '%';
+                }
+            }, 80);
+        }
+
+        // Hero Count Animation
+        function animateHeroStats() {
+            const stats = document.querySelectorAll('.stat-value');
+            stats.forEach(stat => {
+                const target = parseInt(stat.getAttribute('data-count'));
+                let current = 0;
+                const duration = 2000;
+                const stepTime = Math.abs(Math.floor(duration / target));
+                const increment = Math.ceil(target / 100);
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        stat.textContent = target.toLocaleString();
+                        clearInterval(timer);
+                    } else {
+                        stat.textContent = current.toLocaleString();
+                    }
+                }, 20);
+            });
+        }
+
+        // Routing Logic
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            const targetPage = document.getElementById('page-' + pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            window.scrollTo(0, 0);
+
+            // Toggle Navbar Visibility on Login/Dashboard
+            const navbar = document.getElementById('navbar');
+            if (pageId === 'dashboard') {
+                navbar.style.display = 'none';
+                renderShipments();
+                updateStats();
+            } else {
+                navbar.style.display = 'block';
+            }
+
+            // Sync menu links active states
+            const navLinks = document.querySelectorAll('.nav-links a');
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === '#' + pageId) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+
+        function scrollToSection(sectionId) {
+            showPage('home');
+            setTimeout(() => {
+                const element = document.getElementById(sectionId);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            }, 100);
+        }
+
+        // Nav Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Password Show/Hide
+        function togglePassword() {
+            const passwordField = document.getElementById('loginPassword');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                eyeIcon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+            } else {
+                passwordField.type = 'password';
+                eyeIcon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`;
+            }
+        }
+
+        // Landing Page Tracking
+        function trackShipment() {
+            const trackingId = document.getElementById('trackingInput').value.trim().toUpperCase();
+            const resultDiv = document.getElementById('trackingResult');
+            
+            if (!trackingId) return;
+
+            const shipment = shipments.find(s => s.id === trackingId);
+            if (shipment) {
+                resultDiv.classList.add('active');
+                
+                // Populate elements
+                resultDiv.querySelector('.tracking-id p:last-child').textContent = shipment.id;
+                resultDiv.querySelector('.tracking-eta p:last-child').textContent = new Date(shipment.eta).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+                
+                // Stepper progress
+                const progressFill = document.getElementById('progressFill');
+                const step1 = document.getElementById('step1');
+                const step2 = document.getElementById('step2');
+                const step3 = document.getElementById('step3');
+                
+                step1.className = 'step-dot active';
+                step2.className = 'step-dot';
+                step3.className = 'step-dot';
+                
+                step1.nextElementSibling.className = 'step-label active';
+                step2.nextElementSibling.className = 'step-label';
+                step3.nextElementSibling.className = 'step-label';
+
+                if (shipment.status === 'Pending') {
+                    progressFill.style.width = '0%';
+                } else if (shipment.status === 'In Transit') {
+                    progressFill.style.width = '50%';
+                    step2.className = 'step-dot active';
+                    step2.nextElementSibling.className = 'step-label active';
+                } else if (shipment.status === 'Delivered') {
+                    progressFill.style.width = '100%';
+                    step2.className = 'step-dot active';
+                    step3.className = 'step-dot active';
+                    step2.nextElementSibling.className = 'step-label active';
+                    step3.nextElementSibling.className = 'step-label active';
+                }
+                
+                showToast("Shipment status loaded!");
+            } else {
+                resultDiv.classList.remove('active');
+                showToast("Shipment ID not found. Use LOG-8829.", true);
+            }
+        }
+
+        // Testimonial Slider
+        let testimonialIndex = 0;
+        function showTestimonial(index) {
+            const cards = document.querySelectorAll('.testimonial-card');
+            cards.forEach(card => card.classList.remove('active'));
+            cards[index].classList.add('active');
+        }
+
+        function nextTestimonial() {
+            const cards = document.querySelectorAll('.testimonial-card');
+            testimonialIndex = (testimonialIndex + 1) % cards.length;
+            showTestimonial(testimonialIndex);
+        }
+
+        function prevTestimonial() {
+            const cards = document.querySelectorAll('.testimonial-card');
+            testimonialIndex = (testimonialIndex - 1 + cards.length) % cards.length;
+            showTestimonial(testimonialIndex);
+        }
+
+        // Auth handlers
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            if (email === 'admin@stackly.com' && password === 'admin123') {
+                errorDiv.classList.remove('show');
+                showPage('dashboard');
+                showToast("Logged in successfully as Admin!");
+            } else {
+                errorDiv.classList.add('show');
+                document.getElementById('errorText').textContent = "Invalid administrator credentials.";
+            }
+        }
+
+        function toggleFaq(item) {
+            const answer = item.querySelector('.faq-answer');
+            const arrow = item.querySelector('.faq-arrow');
+            
+            const isOpen = answer.style.maxHeight && answer.style.maxHeight !== '0px';
+            
+            document.querySelectorAll('.faq-item').forEach(el => {
+                el.querySelector('.faq-answer').style.maxHeight = '0px';
+                el.querySelector('.faq-answer').style.opacity = '0';
+                el.querySelector('.faq-answer').style.marginTop = '0px';
+                el.querySelector('.faq-arrow').style.transform = 'rotate(0deg)';
+                el.style.background = 'rgba(255, 255, 255, 0.03)';
+                el.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+            });
+            
+            if (!isOpen) {
+                answer.style.maxHeight = '150px';
+                answer.style.opacity = '1';
+                answer.style.marginTop = '16px';
+                arrow.style.transform = 'rotate(180deg)';
+                item.style.background = 'rgba(255, 255, 255, 0.06)';
+                item.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+            }
+        }
+
+        function logout() {
+            showPage('home');
+            showToast("Successfully logged out.");
+        }
+
+        // Dashboard Stats
+        function updateStats() {
+            const total = shipments.length;
+            const transit = shipments.filter(s => s.status === 'In Transit').length;
+            const delivered = shipments.filter(s => s.status === 'Delivered').length;
+            const pending = shipments.filter(s => s.status === 'Pending').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-transit').textContent = transit;
+            document.getElementById('stat-delivered').textContent = delivered;
+            document.getElementById('stat-pending').textContent = pending;
+        }
+
+        // Render Shipments Table
+        function renderShipments(filteredList = shipments) {
+            const tbody = document.getElementById('shipmentsTableBody');
+            tbody.innerHTML = '';
+
+            filteredList.forEach(shipment => {
+                const tr = document.createElement('tr');
+                
+                let statusClass = 'pending';
+                if (shipment.status === 'In Transit') statusClass = 'transit';
+                if (shipment.status === 'Delivered') statusClass = 'delivered';
+
+                tr.innerHTML = `
+                    <td style="font-weight:700;color:var(--neon)">${shipment.id}</td>
+                    <td>${shipment.recipient}</td>
+                    <td>${shipment.destination}</td>
+                    <td><span class="status-badge ${statusClass}">${shipment.status}</span></td>
+                    <td>${new Date(shipment.eta).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+                    <td style="display:flex;gap:8px">
+                        <button class="btn-primary" style="padding:6px 12px;font-size:12px;border-radius:6px" onclick="viewShipmentDetails('${shipment.id}')">Details</button>
+                        <button class="btn-glass" style="padding:6px 12px;font-size:12px;border-radius:6px;color:#EF4444;border-color:rgba(239,68,68,0.2)" onclick="deleteShipment('${shipment.id}')">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Filter Table Search
+        function filterShipments() {
+            const query = document.getElementById('shipmentSearch').value.toLowerCase();
+            const filtered = shipments.filter(s => 
+                s.id.toLowerCase().includes(query) || 
+                s.recipient.toLowerCase().includes(query) || 
+                s.destination.toLowerCase().includes(query) ||
+                s.status.toLowerCase().includes(query)
+            );
+            renderShipments(filtered);
+        }
+
+        // Add Shipment Modal Management
+        function openAddShipmentModal() {
+            const nextNum = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('newTrackId').value = `LOG-${nextNum}`;
+            document.getElementById('newRecipient').value = '';
+            document.getElementById('newDestination').value = '';
+            document.getElementById('newStatus').value = 'Pending';
+            document.getElementById('newEta').value = new Date().toISOString().split('T')[0];
+            
+            document.getElementById('addShipmentModal').style.display = 'flex';
+        }
+
+        function closeAddShipmentModal() {
+            document.getElementById('addShipmentModal').style.display = 'none';
+        }
+
+        function handleAddShipment(e) {
+            e.preventDefault();
+            const id = document.getElementById('newTrackId').value;
+            const recipient = document.getElementById('newRecipient').value.trim();
+            const destination = document.getElementById('newDestination').value.trim();
+            const status = document.getElementById('newStatus').value;
+            const eta = document.getElementById('newEta').value;
+
+            const newShipment = { id, recipient, destination, status, eta };
+            shipments.unshift(newShipment);
+            localStorage.setItem('stackly_shipments', JSON.stringify(shipments));
+
+            closeAddShipmentModal();
+            renderShipments();
+            updateStats();
+            showToast("New shipment created successfully!");
+        }
+
+        // Delete Shipment
+        function deleteShipment(id) {
+            if (confirm(`Are you sure you want to delete shipment ${id}?`)) {
+                shipments = shipments.filter(s => s.id !== id);
+                localStorage.setItem('stackly_shipments', JSON.stringify(shipments));
+                renderShipments();
+                updateStats();
+                showToast("Shipment deleted successfully.");
+            }
+        }
+
+        // Shipment Details Modal
+        function viewShipmentDetails(id) {
+            const shipment = shipments.find(s => s.id === id);
+            if (!shipment) return;
+
+            selectedShipmentId = shipment.id;
+            
+            document.getElementById('modalShipmentId').textContent = shipment.id;
+            document.getElementById('modalRecipient').textContent = shipment.recipient;
+            document.getElementById('modalDestination').textContent = shipment.destination;
+            document.getElementById('modalEta').textContent = new Date(shipment.eta).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+            
+            const statusEl = document.getElementById('modalStatus');
+            statusEl.textContent = shipment.status;
+            statusEl.className = 'status-badge';
+            
+            let statusClass = 'pending';
+            if (shipment.status === 'In Transit') statusClass = 'transit';
+            if (shipment.status === 'Delivered') statusClass = 'delivered';
+            statusEl.classList.add(statusClass);
+
+            // Steps & Progress Fill
+            const fill = document.getElementById('modalProgressFill');
+            const step1 = document.getElementById('modalStep1');
+            const step2 = document.getElementById('modalStep2');
+            const step3 = document.getElementById('modalStep3');
+
+            step1.className = 'step-dot';
+            step2.className = 'step-dot';
+            step3.className = 'step-dot';
+
+            document.getElementById('modalStepLabel1').className = 'step-label';
+            document.getElementById('modalStepLabel2').className = 'step-label';
+            document.getElementById('modalStepLabel3').className = 'step-label';
+
+            step1.classList.add('active');
+            document.getElementById('modalStepLabel1').classList.add('active');
+
+            if (shipment.status === 'Pending') {
+                fill.style.width = '0%';
+            } else if (shipment.status === 'In Transit') {
+                fill.style.width = '50%';
+                step2.classList.add('active');
+                document.getElementById('modalStepLabel2').classList.add('active');
+            } else if (shipment.status === 'Delivered') {
+                fill.style.width = '100%';
+                step2.classList.add('active');
+                step3.classList.add('active');
+                document.getElementById('modalStepLabel2').classList.add('active');
+                document.getElementById('modalStepLabel3').classList.add('active');
+            }
+
+            document.getElementById('shipmentDetailsModal').style.display = 'flex';
+        }
+
+        function closeShipmentDetailsModal() {
+            document.getElementById('shipmentDetailsModal').style.display = 'none';
+            selectedShipmentId = null;
+        }
+
+        // Advance Status Step
+        function advanceShipmentStatus() {
+            if (!selectedShipmentId) return;
+
+            const shipment = shipments.find(s => s.id === selectedShipmentId);
+            if (!shipment) return;
+
+            if (shipment.status === 'Pending') {
+                shipment.status = 'In Transit';
+            } else if (shipment.status === 'In Transit') {
+                shipment.status = 'Delivered';
+            } else if (shipment.status === 'Delivered') {
+                shipment.status = 'Pending'; // Cycle back for testing
+            }
+
+            localStorage.setItem('stackly_shipments', JSON.stringify(shipments));
+            renderShipments();
+            updateStats();
+            
+            // Refresh view
+            viewShipmentDetails(shipment.id);
+            showToast(`Status updated to: ${shipment.status}`);
+        }
+
+        // Toast Messages
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toastNotification');
+            const toastText = document.getElementById('toastText');
+            
+            toastText.textContent = message;
+            
+            if (isError) {
+                toast.style.background = 'rgba(239, 68, 68, 0.15)';
+                toast.style.borderColor = '#EF4444';
+                toast.querySelector('svg').style.stroke = '#EF4444';
+            } else {
+                toast.style.background = 'rgba(0, 255, 163, 0.15)';
+                toast.style.borderColor = 'var(--neon)';
+                toast.querySelector('svg').style.stroke = 'var(--neon)';
+            }
+
+            toast.style.display = 'flex';
+
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Sidebar Dashboard Section Navigation
+        function showDashboardSection(sect) {
+            document.getElementById('dashboard-section-overview').style.display = sect === 'overview' ? 'block' : 'none';
+            document.getElementById('dashboard-section-fleet').style.display = sect === 'fleet' ? 'block' : 'none';
+            
+            // Sync active class on sidebar items
+            const items = document.querySelectorAll('.sidebar-item');
+            items.forEach((item, idx) => {
+                item.classList.remove('active');
+                if (sect === 'overview' && idx === 0) item.classList.add('active');
+                if (sect === 'fleet' && idx === 2) item.classList.add('active');
+            });
+        }
+
+        // Set Overview click event dynamically
+        document.addEventListener('DOMContentLoaded', () => {
+            const overviewItem = document.querySelector('.sidebar-item');
+            overviewItem.setAttribute('onclick', "showDashboardSection('overview')");
+            const shipmentsItem = document.querySelectorAll('.sidebar-item')[1];
+            shipmentsItem.setAttribute('onclick', "showDashboardSection('overview')");
+        });
+
+        // Setup Three.js Scene
+        function initThreeJS() {
+            try {
+                const container = document.getElementById('canvas-container');
+                if (!container) return;
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                container.appendChild(renderer.domElement);
+
+                // Globe Wireframe Group
+                const globeGroup = new THREE.Group();
+                scene.add(globeGroup);
+
+                // Central Wireframe Sphere
+                const sphereGeom = new THREE.SphereGeometry(14, 24, 24);
+                const sphereMat = new THREE.MeshBasicMaterial({
+                    color: 0x1E90FF,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.1
+                });
+                const centralSphere = new THREE.Mesh(sphereGeom, sphereMat);
+                globeGroup.add(centralSphere);
+
+                // Glowing Nodes
+                const nodesCount = 60;
+                const nodesGeom = new THREE.BufferGeometry();
+                const positions = new Float32Array(nodesCount * 3);
+                const nodePositionsVec = [];
+
+                for (let i = 0; i < nodesCount; i++) {
+                    const u = Math.random();
+                    const v = Math.random();
+                    const theta = u * 2.0 * Math.PI;
+                    const phi = Math.acos(2.0 * v - 1.0);
+                    const r = 14;
+                    
+                    const x = r * Math.sin(phi) * Math.cos(theta);
+                    const y = r * Math.sin(phi) * Math.sin(theta);
+                    const z = r * Math.cos(phi);
+
+                    positions[i * 3] = x;
+                    positions[i * 3 + 1] = y;
+                    positions[i * 3 + 2] = z;
+
+                    nodePositionsVec.push(new THREE.Vector3(x, y, z));
+                }
+
+                nodesGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                const nodesMat = new THREE.PointsMaterial({
+                    color: 0x00FFA3,
+                    size: 0.45,
+                    transparent: true,
+                    opacity: 0.75
+                });
+                const glowingNodes = new THREE.Points(nodesGeom, nodesMat);
+                globeGroup.add(glowingNodes);
+
+                // Logistics Shipping Routes (Curves between nodes)
+                const routeLines = [];
+                const routeLinesCount = 20;
+                const routesMaterial = new THREE.LineBasicMaterial({
+                    color: 0x1E90FF,
+                    transparent: true,
+                    opacity: 0.25
+                });
+
+                for (let i = 0; i < routeLinesCount; i++) {
+                    const n1 = nodePositionsVec[Math.floor(Math.random() * nodesCount)];
+                    const n2 = nodePositionsVec[Math.floor(Math.random() * nodesCount)];
+                    
+                    // Create curved paths
+                    const points = [];
+                    for (let j = 0; j <= 20; j++) {
+                        const t = j / 20;
+                        const p = new THREE.Vector3().lerpVectors(n1, n2, t);
+                        p.normalize().multiplyScalar(14 + Math.sin(t * Math.PI) * 1.5);
+                        points.push(p);
+                    }
+
+                    const routeGeom = new THREE.BufferGeometry().setFromPoints(points);
+                    const line = new THREE.Line(routeGeom, routesMaterial);
+                    globeGroup.add(line);
+                }
+
+                // Global Ambient Starfield
+                const starsCount = 400;
+                const starsGeom = new THREE.BufferGeometry();
+                const starPositions = new Float32Array(starsCount * 3);
+
+                for (let i = 0; i < starsCount; i++) {
+                    starPositions[i * 3] = (Math.random() - 0.5) * 180;
+                    starPositions[i * 3 + 1] = (Math.random() - 0.5) * 180;
+                    starPositions[i * 3 + 2] = (Math.random() - 0.5) * 180;
+                }
+
+                starsGeom.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+                const starsMat = new THREE.PointsMaterial({
+                    color: 0xFFFFFF,
+                    size: 0.12,
+                    transparent: true,
+                    opacity: 0.4
+                });
+                const stars = new THREE.Points(starsGeom, starsMat);
+                scene.add(stars);
+
+                camera.position.z = 32;
+
+                // Mouse Interaction Parallax
+                let mouseX = 0, mouseY = 0;
+                window.addEventListener('mousemove', (e) => {
+                    mouseX = (e.clientX - window.innerWidth / 2) * 0.003;
+                    mouseY = (e.clientY - window.innerHeight / 2) * 0.003;
+                });
+
+                // Animation Loop
+                function tick() {
+                    requestAnimationFrame(tick);
+                    
+                    globeGroup.rotation.y += 0.0012;
+                    globeGroup.rotation.x += 0.0004;
+
+                    // Parallax Smooth Transition
+                    globeGroup.position.x += (mouseX - globeGroup.position.x) * 0.05;
+                    globeGroup.position.y += (-mouseY - globeGroup.position.y) * 0.05;
+
+                    renderer.render(scene, camera);
+                }
+                tick();
+
+                // Window Resize Handler
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+            } catch (e) {
+                console.warn("Three.js canvas setup failed. Falling back gracefully.", e);
+            }
+        }
+
+        // Initialize Everything
+        window.addEventListener('DOMContentLoaded', () => {
+            initLoader();
+            initThreeJS();
+        });
+    </script>
+</body>
+
+</html>
